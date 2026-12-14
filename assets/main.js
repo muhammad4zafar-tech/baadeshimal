@@ -70,7 +70,7 @@ function loadPDF(pdfFile, options={}) {
     viewer.classList.add('has-pdf');
     viewer.style.display='none';
     renderMobilePDF(pdfUrl, viewer);
-    requestAnimationFrame(()=>document.getElementById('articleToolbar')?.scrollIntoView({block:'start',behavior:'smooth'}));
+
   } else if(viewer) {
     viewer.src=`${pdfUrl}#toolbar=0&zoom=page-width`;
     viewer.classList.add('has-pdf');
@@ -180,6 +180,13 @@ async function renderMobilePDF(url, iframe){
       panel.append(canvas);
       await page.render({canvasContext:canvas.getContext('2d'),viewport}).promise;
       page.cleanup();
+      // Scroll only after the first PDF page is actually rendered.
+      if(n===1 && id===mobileRenderId){
+        requestAnimationFrame(()=>{
+          if(id!==mobileRenderId || !canvas.isConnected)return;
+          canvas.scrollIntoView({block:'start',behavior:'smooth'});
+        });
+      }
     }
   } catch(err){
     if(id!==mobileRenderId)return;
