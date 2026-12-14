@@ -66,25 +66,17 @@ function loadPDF(pdfFile, options={}) {
   const isMobile=window.matchMedia('(max-width: 768px)').matches;
   const viewer=document.getElementById('pdfViewer');
 
-  // Keep visitors on the Baad-e-Shimal article page on every device.
-  // The selected PDF is loaded inside the site's viewer; never replace the
-  // website page with the raw PDF URL.
   if(isMobile && viewer){
-    // Force the mobile browser to reload the selected PDF instead of leaving
-    // its built-in PDF placeholder in the iframe. Keep the visitor on the
-    // Baad-e-Shimal article page so the share URL remains the site URL.
     viewer.classList.add('has-pdf');
-    viewer.removeAttribute('src');
-    requestAnimationFrame(() => {
-      viewer.src = `${pdfUrl}#view=FitH`;
-    });
-  }
-  if(viewer && !isMobile) {
+    viewer.style.display='none';
+    renderMobilePDF(pdfUrl, viewer);
+    requestAnimationFrame(()=>document.getElementById('articleToolbar')?.scrollIntoView({block:'start',behavior:'smooth'}));
+  } else if(viewer) {
     viewer.src=`${pdfUrl}#toolbar=0&zoom=page-width`;
     viewer.classList.add('has-pdf');
   }
 
-  if(options.fromSharedLink){
+  if(options.fromSharedLink && !isMobile){
     const workspace=document.querySelector('.article-workspace');
     if(workspace){
       requestAnimationFrame(()=>{
@@ -154,3 +146,44 @@ document.addEventListener('DOMContentLoaded',()=>{
     loadPDF(requestedArticle.file, {updateUrl:false, fromSharedLink:true});
   }
 });
+
+let mobileRenderId=0;
+let mobileLoadingTask=null;
+async function renderMobilePDF(url, iframe){
+  const id=++mobileRenderId;
+  if(mobileLoadingTask){mobileLoadingTask.destroy().catch(()=>{}); mobileLoadingTask=null;}
+  let panel=document.getElementById('mobilePdfPages');
+  if(!panel){panel=document.createElement('div');panel.id='mobilePdfPages';iframe.after(panel);}
+  panel.style.cssText='width:100%;direction:ltr;overflow:hidden';
+  panel.textContent='PDF لوڈ ہو رہی ہے…';
+  try {
+    const base='https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/';
+    const pdfjs=await import(base+'build/pdf.min.mjs');
+    if(id!==mobileRenderId)return;
+    pdfjs.GlobalWorkerOptions.workerSrc=base+'build/pdf.worker.min.mjs';
+    const task=pdfjs.getDocument({url:new URL(url,location.href).href,cMapUrl:base+'cmaps/',cMapPacked:true,standardFontDataUrl:base+'standard_fonts/'});
+    mobileLoadingTask=task;
+    const pdf=await task.promise;
+    if(id!==mobileRenderId)return;
+    panel.replaceChildren();
+    for(let n=1;n<=pdf.numPages;n++){
+      if(id!==mobileRenderId)return;
+      const page=await pdf.getPage(n);
+      if(id!==mobileRenderId)return;
+      const unit=page.getViewport({scale:1});
+      const width=Math.max(1,panel.clientWidth);
+      const scale=Math.min(2,window.devicePixelRatio||1)*width/unit.width;
+      const viewport=page.getViewport({scale});
+      const canvas=document.createElement('canvas');
+      canvas.width=Math.ceil(viewport.width);canvas.height=Math.ceil(viewport.height);
+      canvas.style.cssText='display:block;width:100%;height:auto;margin:0 0 8px;background:white';
+      panel.append(canvas);
+      await page.render({canvasContext:canvas.getContext('2d'),viewport}).promise;
+      page.cleanup();
+    }
+  } catch(err){
+    if(id!==mobileRenderId)return;
+    panel.textContent='PDF یہاں لوڈ نہیں ہوسکی۔ اوپر PDF کھولیں کا بٹن استعمال کریں۔';
+    console.error(err);
+  }
+}
