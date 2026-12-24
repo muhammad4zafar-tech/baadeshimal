@@ -25,7 +25,7 @@ const ARTICLES = [
     "file": "article-012-Quran_orginizing_in_30parts.pdf"
   },
   {
-    "category": "قرآن کریم",
+    "category": "سائنس اور فطرت",
     "title": "الْحَدِید: لوہا",
     "file": "article-016-Alhadid_iron.pdf"
   },
@@ -145,7 +145,7 @@ const ARTICLES = [
     "file": "article-026-Graves_are_responding.pdf"
   },
   {
-    "category": "متفرق/معلوماتی",
+    "category": "سائنس اور فطرت",
     "title": "مکھی کا دماغ: ایک نیا حیرت کدہ",
     "file": "article-030-FruitFly_Brainmap.pdf"
   },
@@ -283,5 +283,10 @@ const ARTICLES = [
     "category": "خلافتِ احمدیہ و نظامِ جماعت",
     "title": "تاریخِ اسلام اور احمدیت میں تبلیغ کی اہمیت اور آج کے دور میں لجنہ کی ذمہ داریاں",
     "file": "article-058-Lajna_Tablig.pdf"
+  },
+  {
+    "category": "سائنس اور فطرت",
+    "title": "خزاں کے پتّے اور بحرالکاہل کا گرم پانی — ایل نینو (El Niño) اور سردیوں پر اس کے اثرات",
+    "file": "article-059-AlNino.pdf"
   }
 ];
